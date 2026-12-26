@@ -17,7 +17,6 @@ function toFsrs(c: StoredCard): Card {
 		due: new Date(c.due),
 		stability: c.s,
 		difficulty: c.d,
-		elapsed_days: 0,
 		scheduled_days: c.sched,
 		learning_steps: c.step,
 		reps: c.reps,
@@ -47,8 +46,8 @@ const round = (x: number) => Math.round(x * 1e4) / 1e4;
 /** Schedules one answer. `card` is undefined for a card never seen. */
 export function review(card: StoredCard | undefined, rating: Rating, now: number): StoredCard {
 	const input = card ? toFsrs(card) : createEmptyCard(new Date(now));
-	const next = scheduler.next(input, new Date(now), rating as Grade, (r) => r.card);
-	return fromFsrs(next, now);
+	const next = scheduler.next(input, new Date(now), rating as Grade);
+	return fromFsrs(next.card, now);
 }
 
 export const isDue = (c: StoredCard, now: number) => c.due <= now;
@@ -56,7 +55,7 @@ export const isDue = (c: StoredCard, now: number) => c.due <= now;
 /** Chance of recalling it now, 0–1. */
 export function recall(c: StoredCard, now: number): number {
 	if (c.reps === 0) return 0;
-	return scheduler.get_retrievability(toFsrs(c), new Date(now), false);
+	return scheduler.retrievability(toFsrs(c), new Date(now));
 }
 
 /** Days until it is due again, as scheduled at the last review. */
